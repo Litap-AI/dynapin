@@ -71,8 +71,13 @@ def wilson_interval(successes: int, total: int, z: float = WILSON_Z_95) -> tuple
         raise ValueError("successes must be between 0 and total")
     if z <= 0:
         raise ValueError("z must be positive")
+    if successes == 0:
+        proportion = 0.0
+    elif successes == total:
+        proportion = 1.0
+    else:
+        proportion = successes / total
 
-    proportion = successes / total
     z_squared = z * z
     denominator = 1 + z_squared / total
     centre = (proportion + z_squared / (2 * total)) / denominator
@@ -81,7 +86,9 @@ def wilson_interval(successes: int, total: int, z: float = WILSON_Z_95) -> tuple
         * ((proportion * (1 - proportion) / total + z_squared / (4 * total * total)) ** 0.5)
         / denominator
     )
-    return max(0.0, centre - margin), min(1.0, centre + margin)
+    lower = 0.0 if successes == 0 else max(0.0, centre - margin)
+    upper = 1.0 if successes == total else min(1.0, centre + margin)
+    return lower, upper
 
 
 def _shuffled_layout(rng: random.Random) -> list[str]:
@@ -180,7 +187,6 @@ def run_experiment(
     results: list[AggregateMetrics] = []
     for condition_index, condition in enumerate(conditions):
         for observer_index, observer in enumerate(observers):
-            # Independent deterministic stream for each experimental cell.
             rng = random.Random(seed + condition_index * 10_000 + observer_index * 1_000)
             sessions = [
                 simulate_session(condition, observer, rng, pin_length=pin_length)
