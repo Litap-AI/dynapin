@@ -6,9 +6,11 @@ describe("DynaPIN", () => {
   it("collects the configured number of digits and calls the submit callback", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<DynaPIN pinLength={4} minIntervalMs={5000} maxIntervalMs={5000} onSubmit={onSubmit} />);
+
     for (const digit of ["1", "2", "3", "4"]) {
       fireEvent.click(screen.getByRole("button", { name: `Enter digit ${digit}` }));
     }
+
     fireEvent.click(screen.getByRole("button", { name: "Verify PIN" }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith("1234"));
     await waitFor(() => expect(screen.getByLabelText("0 of 4 digits entered")).toBeInTheDocument());

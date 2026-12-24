@@ -9,7 +9,12 @@ export default function App() {
 
   return (
     <main className="page">
-      <DynaPIN pinLength={4} minIntervalMs={1500} maxIntervalMs={3500} onSubmit={demoCallback} />
+      <DynaPIN
+        pinLength={4}
+        minIntervalMs={1500}
+        maxIntervalMs={3500}
+        onSubmit={demoCallback}
+      />
       <footer>DynaPIN v0.2.0 · Experimental research prototype</footer>
     </main>
   );

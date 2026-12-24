@@ -1,9 +1,11 @@
 # DynaPIN Research Experiment Plan
 
 ## Research question
+
 Does randomized positional keypad presentation reduce PIN inference from observed finger trajectories, and what usability cost does it introduce?
 
 ## Experimental conditions
+
 | Group | Keypad condition |
 |---|---|
 | A | Fixed conventional keypad |
@@ -12,11 +14,13 @@ Does randomized positional keypad presentation reduce PIN inference from observe
 | D | Randomized after each accepted digit |
 
 ## Observation conditions
-1. Movement-only: observer cannot see keypad labels or mapping.
-2. Screen-and-hand: observer sees both keypad and hand.
-3. Screen-only: observer sees display but not hand.
+
+1. Movement-only: the observer cannot see the keypad labels or mapping.
+2. Screen-and-hand: the observer sees both the keypad and the hand.
+3. Screen-only: the observer sees the display but not the hand.
 
 ## Metrics
+
 - Exact PIN recovery rate
 - Per-digit inference accuracy
 - Authentication completion time
@@ -25,6 +29,7 @@ Does randomized positional keypad presentation reduce PIN inference from observe
 - Participant-reported usability and workload
 
 ## Protocol safeguards
+
 - Use synthetic PINs only.
 - Obtain informed consent for all recordings.
 - Do not use real account credentials.
@@ -33,7 +38,9 @@ Does randomized positional keypad presentation reduce PIN inference from observe
 - Pre-register hypotheses and analysis where appropriate.
 
 ## Hypothesis
-Randomized layouts may reduce movement-only inference when the observer lacks the live digit-to-position mapping. Benefit may be substantially smaller or absent when both display and hand are visible. Test this directly.
+
+Randomized layouts may reduce movement-only inference when the observer lacks the live digit-to-position mapping. The benefit may be substantially smaller or absent when both the display and hand are visible. The study must test this directly.
 
 ## Analysis
+
 Report confidence intervals, sample sizes, missing data, and per-condition results. Avoid claiming security improvement based only on a small demonstration or anecdotal observation.
