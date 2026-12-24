@@ -2,7 +2,7 @@
 
 The observer models are intentionally simplified baselines. They are not
 computer-vision models and must not be interpreted as empirical security
-measurements.
+measurements. Confidence intervals quantify simulation uncertainty only.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from typing import Iterable
 
 
 DIGITS = tuple("0123456789")
+WILSON_Z_95 = 1.959963984540054
 
 
 class Condition(StrEnum):
@@ -49,11 +50,38 @@ class AggregateMetrics:
     observer: str
     trials: int
     exact_recovery_rate: float
+    exact_recovery_ci95_lower: float
+    exact_recovery_ci95_upper: float
+    chance_exact_recovery_rate: float
     per_digit_accuracy: float
+    per_digit_accuracy_ci95_lower: float
+    per_digit_accuracy_ci95_upper: float
+    chance_per_digit_accuracy: float
     mean_entry_duration_ms: float
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
+
+
+def wilson_interval(successes: int, total: int, z: float = WILSON_Z_95) -> tuple[float, float]:
+    """Return a two-sided Wilson score interval for a binomial proportion."""
+    if total < 1:
+        raise ValueError("total must be at least 1")
+    if successes < 0 or successes > total:
+        raise ValueError("successes must be between 0 and total")
+    if z <= 0:
+        raise ValueError("z must be positive")
+
+    proportion = successes / total
+    z_squared = z * z
+    denominator = 1 + z_squared / total
+    centre = (proportion + z_squared / (2 * total)) / denominator
+    margin = (
+        z
+        * ((proportion * (1 - proportion) / total + z_squared / (4 * total * total)) ** 0.5)
+        / denominator
+    )
+    return max(0.0, centre - margin), min(1.0, centre + margin)
 
 
 def _shuffled_layout(rng: random.Random) -> list[str]:
@@ -146,6 +174,8 @@ def run_experiment(
     """Run a reproducible grid of synthetic condition/observer trials."""
     if trials < 1:
         raise ValueError("trials must be at least 1")
+    if pin_length < 1:
+        raise ValueError("pin_length must be at least 1")
 
     results: list[AggregateMetrics] = []
     for condition_index, condition in enumerate(conditions):
@@ -156,14 +186,24 @@ def run_experiment(
                 simulate_session(condition, observer, rng, pin_length=pin_length)
                 for _ in range(trials)
             ]
+            exact_successes = sum(item.exact_recovery for item in sessions)
             total_digits = sum(item.correct_digits for item in sessions)
+            total_digit_observations = trials * pin_length
+            exact_lower, exact_upper = wilson_interval(exact_successes, trials)
+            digit_lower, digit_upper = wilson_interval(total_digits, total_digit_observations)
             results.append(
                 AggregateMetrics(
                     condition=condition.value,
                     observer=observer.value,
                     trials=trials,
-                    exact_recovery_rate=sum(item.exact_recovery for item in sessions) / trials,
-                    per_digit_accuracy=total_digits / (trials * pin_length),
+                    exact_recovery_rate=exact_successes / trials,
+                    exact_recovery_ci95_lower=exact_lower,
+                    exact_recovery_ci95_upper=exact_upper,
+                    chance_exact_recovery_rate=(1 / len(DIGITS)) ** pin_length,
+                    per_digit_accuracy=total_digits / total_digit_observations,
+                    per_digit_accuracy_ci95_lower=digit_lower,
+                    per_digit_accuracy_ci95_upper=digit_upper,
+                    chance_per_digit_accuracy=1 / len(DIGITS),
                     mean_entry_duration_ms=sum(item.duration_ms for item in sessions) / trials,
                 )
             )
