@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+:root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #edf3ff; background: #080f1d; font-synthesis: none; text-rendering: optimizeLegibility; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button { font: inherit; }
+.page { min-height: 100vh; display: grid; place-items: center; padding: 28px 16px; }
+.dynapin { width: min(100%, 390px); padding: 30px; text-align: center; border: 1px solid #293850; border-radius: 24px; background: linear-gradient(160deg, #142238, #0e1727); box-shadow: 0 24px 80px #0008; }
+.eyebrow { color: #8bb9f4; font-size: 10px; font-weight: 750; letter-spacing: .16em; }
+h1 { margin: 10px 0 6px; font-size: 34px; letter-spacing: -.04em; }
+.intro { margin: 0 auto; max-width: 290px; color: #aab8cc; font-size: 13px; line-height: 1.6; }
+.status { min-height: 40px; display: grid; place-items: center; margin-top: 22px; color: #d6e5fa; font-size: 13px; }
+.pin-display { display: flex; justify-content: center; gap: 15px; margin: 12px 0 24px; font-size: 19px; }
+.pin-dot { color: #53647c; } .pin-dot.filled { color: #83bcff; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.key, .secondary, .verify { min-height: 58px; border: 1px solid #344963; border-radius: 13px; color: #f2f6fc; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.key { background: #1b2b42; font-size: 21px; font-weight: 600; touch-action: manipulation; user-select: none; }
+.key:hover:not(:disabled), .secondary:hover:not(:disabled) { background: #29415f; }
+.key:active:not(:disabled), .secondary:active:not(:disabled), .verify:active:not(:disabled) { transform: scale(.97); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.secondary { background: #17263a; font-size: 13px; }
+.verify { width: 100%; margin-top: 14px; border-color: #3989e8; background: #1768c5; font-weight: 700; }
+.key:focus-visible, .secondary:focus-visible, .verify:focus-visible { outline: 3px solid #9acaff; outline-offset: 3px; }
+button:disabled { opacity: .42; cursor: not-allowed; }
+.disclaimer { margin: 18px 0 0; color: #f0c27c; font-size: 11px; line-height: 1.5; }
+footer { margin-top: 22px; color: #64748b; font-size: 11px; }
+@media (max-width: 380px) { .dynapin { padding: 22px; } .key { min-height: 54px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
