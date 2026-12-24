@@ -16,6 +16,24 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=42, help="Deterministic random seed.")
     parser.add_argument("--pin-length", type=int, default=4, help="Synthetic PIN length.")
     parser.add_argument(
+        "--partial-knowledge-fraction",
+        type=float,
+        default=0.5,
+        help="Fraction of keypad positions known to the partial-knowledge observer (0..1).",
+    )
+    parser.add_argument(
+        "--touch-accuracy",
+        type=float,
+        default=0.8,
+        help="Probability that the noisy observer identifies the touched position (0..1).",
+    )
+    parser.add_argument(
+        "--label-read-accuracy",
+        type=float,
+        default=0.5,
+        help="Probability that the adaptive observer reads a touched key label (0..1).",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=Path("results/baseline.json"),
@@ -31,17 +49,38 @@ def main() -> None:
     if args.trials < 1:
         raise SystemExit("--trials must be at least 1")
 
-    metrics = run_experiment(trials=args.trials, seed=args.seed, pin_length=args.pin_length)
+    parameters = (
+        args.partial_knowledge_fraction,
+        args.touch_accuracy,
+        args.label_read_accuracy,
+    )
+    if any(not 0 <= value <= 1 for value in parameters):
+        raise SystemExit("observer accuracy and knowledge parameters must be between 0 and 1")
+
+    metrics = run_experiment(
+        trials=args.trials,
+        seed=args.seed,
+        pin_length=args.pin_length,
+        partial_knowledge_fraction=args.partial_knowledge_fraction,
+        touch_accuracy=args.touch_accuracy,
+        label_read_accuracy=args.label_read_accuracy,
+    )
     payload = {
-        "schema_version": "1.0",
-        "experiment": "dynapin_synthetic_observer_baseline",
+        "schema_version": "1.1",
+        "experiment": "dynapin_adaptive_observer_synthetic",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "seed": args.seed,
         "trials_per_cell": args.trials,
         "pin_length": args.pin_length,
+        "observer_parameters": {
+            "partial_knowledge_fraction": args.partial_knowledge_fraction,
+            "touch_accuracy": args.touch_accuracy,
+            "label_read_accuracy": args.label_read_accuracy,
+        },
         "synthetic_data_only": True,
         "interpretation_warning": (
-            "Toy observer models for pipeline validation only; not empirical security evidence."
+            "Parameterized toy observer models for research pipeline validation only; "
+            "not empirical security evidence."
         ),
         "results": [item.to_dict() for item in metrics],
     }
