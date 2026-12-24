@@ -1,8 +1,8 @@
-"""Transparent synthetic keypad and observer simulation.
+"""Synthetic keypad and observer models for DynaPIN research.
 
-The observer models are intentionally simplified baselines. They are not
-computer-vision models and must not be interpreted as empirical security
-measurements. Confidence intervals quantify simulation uncertainty only.
+These transparent models are hypothesis-testing tools, not validated
+computer-vision systems or empirical security measurements. All inputs are
+synthetic. Confidence intervals describe simulation sampling uncertainty only.
 """
 
 from __future__ import annotations
@@ -25,9 +25,11 @@ class Condition(StrEnum):
 
 
 class Observer(StrEnum):
-    MOVEMENT_ONLY = "movement_only"
-    SCREEN_ONLY = "screen_only"
-    SCREEN_AND_HAND = "screen_and_hand"
+    MAPPING_AWARE = "mapping_aware"
+    MAPPING_BLIND = "mapping_blind"
+    PARTIAL_KNOWLEDGE = "partial_knowledge"
+    NOISY_TOUCH = "noisy_touch"
+    ADAPTIVE = "adaptive"
 
 
 @dataclass(frozen=True)
@@ -71,13 +73,7 @@ def wilson_interval(successes: int, total: int, z: float = WILSON_Z_95) -> tuple
         raise ValueError("successes must be between 0 and total")
     if z <= 0:
         raise ValueError("z must be positive")
-    if successes == 0:
-        proportion = 0.0
-    elif successes == total:
-        proportion = 1.0
-    else:
-        proportion = successes / total
-
+    proportion = successes / total
     z_squared = z * z
     denominator = 1 + z_squared / total
     centre = (proportion + z_squared / (2 * total)) / denominator
@@ -97,6 +93,59 @@ def _shuffled_layout(rng: random.Random) -> list[str]:
     return layout
 
 
+def _known_mapping(
+    layout: list[str], rng: random.Random, fraction: float
+) -> dict[int, str]:
+    count = round(len(layout) * fraction)
+    positions = rng.sample(range(len(layout)), count)
+    return {position: layout[position] for position in positions}
+
+
+def _guess_digit(
+    observer: Observer,
+    layout: list[str],
+    touched_position: int,
+    rng: random.Random,
+    *,
+    known_mapping: dict[int, str],
+    learned_mapping: dict[int, str],
+    partial_knowledge_fraction: float,
+    touch_accuracy: float,
+    label_read_accuracy: float,
+) -> str:
+    if observer is Observer.MAPPING_AWARE:
+        return layout[touched_position]
+
+    if observer is Observer.MAPPING_BLIND:
+        # Uses the conventional keypad mapping regardless of the live layout.
+        return DIGITS[touched_position]
+
+    if observer is Observer.PARTIAL_KNOWLEDGE:
+        if touched_position in known_mapping:
+            return known_mapping[touched_position]
+        unknown_digits = [digit for digit in DIGITS if digit not in known_mapping.values()]
+        return rng.choice(unknown_digits)
+
+    if observer is Observer.NOISY_TOUCH:
+        observed_position = touched_position
+        if rng.random() >= touch_accuracy:
+            alternatives = [position for position in range(len(layout)) if position != touched_position]
+            observed_position = rng.choice(alternatives)
+        return layout[observed_position]
+
+    if observer is Observer.ADAPTIVE:
+        # The observer can sometimes read the displayed label at the touched
+        # location. Successful reads are cached until the layout changes.
+        if touched_position in learned_mapping:
+            return learned_mapping[touched_position]
+        if rng.random() < label_read_accuracy:
+            learned_mapping[touched_position] = layout[touched_position]
+            return layout[touched_position]
+        return rng.choice(DIGITS)
+
+    raise ValueError(f"Unsupported observer: {observer}")
+
+
 def simulate_session(
     condition: Condition,
     observer: Observer,
@@ -106,12 +155,15 @@ def simulate_session(
     min_interval_ms: int = 700,
     max_interval_ms: int = 1800,
     reshuffle_threshold_ms: int = 2500,
+    partial_knowledge_fraction: float = 0.5,
+    touch_accuracy: float = 0.8,
+    label_read_accuracy: float = 0.5,
 ) -> SessionMetrics:
-    """Simulate one synthetic entry and one simplified observer.
+    """Simulate one synthetic PIN entry under a declared observer model.
 
-    For C, a new layout is generated when accumulated simulated time since
-    the previous shuffle reaches the configured threshold. For D, the layout
-    changes immediately after every accepted digit.
+    B retains one shuffled layout for the session. C reshuffles when elapsed
+    simulated time reaches the threshold. D reshuffles after each accepted
+    digit. Observer mapping knowledge is reset whenever the layout changes.
     """
     if pin_length < 1:
         raise ValueError("pin_length must be at least 1")
@@ -119,6 +171,13 @@ def simulate_session(
         raise ValueError("invalid entry interval bounds")
     if reshuffle_threshold_ms < 1:
         raise ValueError("reshuffle_threshold_ms must be positive")
+    for name, value in (
+        ("partial_knowledge_fraction", partial_knowledge_fraction),
+        ("touch_accuracy", touch_accuracy),
+        ("label_read_accuracy", label_read_accuracy),
+    ):
+        if not 0 <= value <= 1:
+            raise ValueError(f"{name} must be between 0 and 1")
 
     pin = [rng.choice(DIGITS) for _ in range(pin_length)]
     layout = list(DIGITS) if condition is Condition.FIXED else _shuffled_layout(rng)
@@ -126,6 +185,8 @@ def simulate_session(
     duration_ms = 0
     correct_digits = 0
     predicted: list[str] = []
+    known_mapping = _known_mapping(layout, rng, partial_knowledge_fraction)
+    learned_mapping: dict[int, str] = {}
 
     for digit in pin:
         gap_ms = rng.randint(min_interval_ms, max_interval_ms)
@@ -138,20 +199,21 @@ def simulate_session(
         ):
             layout = _shuffled_layout(rng)
             elapsed_since_shuffle = 0
+            known_mapping = _known_mapping(layout, rng, partial_knowledge_fraction)
+            learned_mapping.clear()
 
         touched_position = layout.index(digit)
-
-        if observer is Observer.SCREEN_AND_HAND:
-            guess = layout[touched_position]
-        elif observer is Observer.MOVEMENT_ONLY:
-            # The conventional fixed layout is assumed public and known.
-            # A shuffled mapping is hidden from this observer in this toy model.
-            guess = DIGITS[touched_position] if condition is Condition.FIXED else rng.choice(DIGITS)
-        else:
-            # Seeing labels without the selected touch location does not reveal
-            # which key was pressed in this deliberately simple baseline.
-            guess = rng.choice(DIGITS)
-
+        guess = _guess_digit(
+            observer,
+            layout,
+            touched_position,
+            rng,
+            known_mapping=known_mapping,
+            learned_mapping=learned_mapping,
+            partial_knowledge_fraction=partial_knowledge_fraction,
+            touch_accuracy=touch_accuracy,
+            label_read_accuracy=label_read_accuracy,
+        )
         predicted.append(guess)
         if guess == digit:
             correct_digits += 1
@@ -159,6 +221,8 @@ def simulate_session(
         if condition is Condition.PER_DIGIT_RANDOMIZED:
             layout = _shuffled_layout(rng)
             elapsed_since_shuffle = 0
+            known_mapping = _known_mapping(layout, rng, partial_knowledge_fraction)
+            learned_mapping.clear()
 
     return SessionMetrics(
         condition=condition.value,
@@ -177,8 +241,11 @@ def run_experiment(
     pin_length: int = 4,
     conditions: Iterable[Condition] = tuple(Condition),
     observers: Iterable[Observer] = tuple(Observer),
+    partial_knowledge_fraction: float = 0.5,
+    touch_accuracy: float = 0.8,
+    label_read_accuracy: float = 0.5,
 ) -> list[AggregateMetrics]:
-    """Run a reproducible grid of synthetic condition/observer trials."""
+    """Run a reproducible condition/observer grid of synthetic trials."""
     if trials < 1:
         raise ValueError("trials must be at least 1")
     if pin_length < 1:
@@ -189,7 +256,15 @@ def run_experiment(
         for observer_index, observer in enumerate(observers):
             rng = random.Random(seed + condition_index * 10_000 + observer_index * 1_000)
             sessions = [
-                simulate_session(condition, observer, rng, pin_length=pin_length)
+                simulate_session(
+                    condition,
+                    observer,
+                    rng,
+                    pin_length=pin_length,
+                    partial_knowledge_fraction=partial_knowledge_fraction,
+                    touch_accuracy=touch_accuracy,
+                    label_read_accuracy=label_read_accuracy,
+                )
                 for _ in range(trials)
             ]
             exact_successes = sum(item.exact_recovery for item in sessions)
