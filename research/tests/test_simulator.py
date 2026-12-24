@@ -1,7 +1,13 @@
 import random
 import unittest
 
-from dynapin_research.simulator import Condition, Observer, run_experiment, simulate_session
+from dynapin_research.simulator import (
+    Condition,
+    Observer,
+    run_experiment,
+    simulate_session,
+    wilson_interval,
+)
 
 
 class SimulatorTests(unittest.TestCase):
@@ -30,6 +36,28 @@ class SimulatorTests(unittest.TestCase):
     def test_invalid_trial_count_is_rejected(self):
         with self.assertRaises(ValueError):
             run_experiment(trials=0)
+
+    def test_wilson_interval_contains_observed_rate(self):
+        lower, upper = wilson_interval(25, 100)
+        self.assertLessEqual(lower, 0.25)
+        self.assertGreaterEqual(upper, 0.25)
+
+    def test_wilson_interval_handles_zero_successes(self):
+        lower, upper = wilson_interval(0, 100)
+        self.assertEqual(lower, 0.0)
+        self.assertGreater(upper, 0.0)
+
+    def test_experiment_reports_chance_baselines_and_intervals(self):
+        result = run_experiment(
+            trials=20,
+            seed=9,
+            conditions=(Condition.FIXED,),
+            observers=(Observer.SCREEN_ONLY,),
+        )[0]
+        self.assertEqual(result.chance_exact_recovery_rate, 0.0001)
+        self.assertEqual(result.chance_per_digit_accuracy, 0.1)
+        self.assertLessEqual(result.exact_recovery_ci95_lower, result.exact_recovery_rate)
+        self.assertGreaterEqual(result.exact_recovery_ci95_upper, result.exact_recovery_rate)
 
 
 if __name__ == "__main__":
