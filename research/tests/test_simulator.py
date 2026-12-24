@@ -54,10 +54,15 @@ class SimulatorTests(unittest.TestCase):
             conditions=(Condition.FIXED,),
             observers=(Observer.SCREEN_ONLY,),
         )[0]
-        self.assertEqual(result.chance_exact_recovery_rate, 0.0001)
-        self.assertEqual(result.chance_per_digit_accuracy, 0.1)
+        self.assertAlmostEqual(result.chance_exact_recovery_rate, 0.0001)
+        self.assertAlmostEqual(result.chance_per_digit_accuracy, 0.1)
         self.assertLessEqual(result.exact_recovery_ci95_lower, result.exact_recovery_rate)
         self.assertGreaterEqual(result.exact_recovery_ci95_upper, result.exact_recovery_rate)
+
+    def test_wilson_interval_handles_all_successes(self):
+        lower, upper = wilson_interval(100, 100)
+        self.assertLess(lower, 1.0)
+        self.assertEqual(upper, 1.0)
 
 
 if __name__ == "__main__":
