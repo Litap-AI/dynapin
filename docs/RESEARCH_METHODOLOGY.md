@@ -1,51 +1,73 @@
-# DynaPIN v0.3 Research Methodology
+# DynaPIN v0.3.2 Research Methodology
 
 ## Objective
 
-Establish a reproducible computational baseline for studying whether keypad layout randomization changes PIN inference under explicitly stated observation capabilities.
+Study how keypad layout policies affect synthetic PIN inference under explicitly parameterized observer capabilities. This is a simulation framework, not a validated attack or security evaluation.
 
-## Research conditions
+## Keypad conditions
 
-- A: fixed conventional keypad
-- B: randomized once per session
-- C: randomized after a simulated elapsed-time threshold
-- D: randomized after each accepted digit
+- A: fixed conventional keypad.
+- B: randomized once at session start; mapping remains stable during the entry.
+- C: randomized when accumulated simulated inter-digit time reaches a threshold.
+- D: randomized after each accepted digit.
 
-## Observer models in the initial simulator
+For C, the simulator checks the threshold before processing the current digit. A reshuffle resets observer mapping knowledge.
 
-- **Movement-only:** receives touch positions but not the current shuffled digit mapping. For condition A, the conventional layout is assumed known.
-- **Screen-only:** sees keypad labels but not the selected touch position. The initial baseline therefore guesses uniformly among ten digits.
-- **Screen-and-hand:** sees both the live layout and touch position, and can map each touch to its displayed digit.
+## Observer models
 
-These are idealized information-access models. They are not trained models, measured human performance, or computer-vision systems.
+- **Mapping-aware:** receives the exact current keypad mapping and touched position. This is an ideal upper-bound observer.
+- **Mapping-blind:** observes the touched position and assumes the conventional fixed keypad mapping. This is a fixed-layout reference observer, not a claim about what a real observer can see.
+- **Partial-knowledge:** knows a configurable fraction of current keypad position-to-digit mappings. Unknown positions are guessed uniformly from the digits not already known. Knowledge is reset after a reshuffle.
+- **Noisy-touch:** knows the current keypad mapping but identifies the touched position correctly only with a configurable probability. When incorrect, it selects uniformly from the other positions.
+- **Adaptive:** sees the touched position and can read its displayed digit label with a configurable probability. Successful reads are cached for the current layout; cached knowledge is cleared after a reshuffle.
 
-## Primary metrics
+Default parameters are 0.5 known mapping fraction, 0.8 touch-position accuracy, and 0.5 label-reading accuracy. They are assumptions for sensitivity analysis, not measured human or camera performance.
 
-1. Exact-PIN recovery rate: proportion of trials in which every digit is inferred correctly.
-2. Per-digit inference accuracy: total correctly inferred digits divided by total digits.
-3. Mean entry duration: average simulated time from first to final digit event, represented here by the sum of generated inter-digit gaps.
+## Metrics
+
+1. Exact-PIN recovery rate.
+2. Per-digit inference accuracy.
+3. Mean simulated entry duration.
 4. Wilson 95% confidence intervals for exact recovery and per-digit accuracy.
-5. Theoretical uniform-guess baselines: 0.1 per digit and 0.1 raised to the PIN length for exact PIN recovery.
+5. Theoretical uniform-guess baselines: 0.1 per digit and 0.1 raised to PIN length for exact recovery.
 
-Confidence intervals describe sampling uncertainty within this simulator. They do not account for model misspecification, unrealistic observer assumptions, or real-world variability. Per-digit intervals treat digit observations as pooled binomial observations and should be interpreted cautiously because digits within a trial may not be independent.
+The pooled per-digit confidence interval treats digit observations as binomial and may understate uncertainty because digits within a trial can be dependent. Confidence intervals quantify Monte Carlo sampling uncertainty only, not uncertainty in model assumptions.
 
 ## Reproducibility
 
-Every experiment accepts an explicit seed. The JSON output records the seed, trial count, PIN length, schema version, chance baselines, confidence intervals, and interpretation warning. Re-run the same configuration and seed to reproduce the same metrics.
+The CLI records the seed, trial count, PIN length, observer parameters, schema version, and results. The same configuration and seed reproduce the same output.
+
+Run from the repository root:
+
+```bash
+cd research
+python3.15 -m dynapin_research.cli --trials 10000 --seed 42 --output results/observer_v032.json
+python3.15 -m unittest discover -s tests -v
+```
+
+Optional sensitivity parameters:
+
+```bash
+python3.15 -m dynapin_research.cli \
+  --trials 10000 \
+  --partial-knowledge-fraction 0.7 \
+  --touch-accuracy 0.85 \
+  --label-read-accuracy 0.6 \
+  --output results/observer_sensitivity.json
+```
 
 ## Validity cautions
 
-- The current simulator uses uniform random PIN digits, not a model of human PIN choice.
-- It does not model camera perspective, occlusion, finger tracking errors, reflections, screen refresh, observer learning, or correlated inference.
-- The current movement-only and screen-only observers are deliberately simplified.
-- Simulated results must not be presented as proof of shoulder-surfing resistance.
-- No real PINs, credentials, or identifiable recordings may be used.
-- A zero observed exact-recovery rate is not evidence of zero risk. Compare it with its confidence interval and the theoretical chance baseline.
+- PIN digits are uniformly random and do not represent human PIN-choice distributions.
+- The models do not include camera geometry, occlusion, screen glare, finger tracking, observer learning from external context, or measured human behaviour.
+- Mapping-aware and mapping-blind are deliberately idealized endpoints.
+- The adaptive model learns only from simulated successful label reads. It is not a computer-vision model.
+- The simulator does not establish shoulder-surfing resistance or production security.
+- Never use real PINs, credentials, or identifiable recordings.
 
-## Next validation steps
+## Next research steps
 
-1. Verify simulator mechanics and test coverage.
-2. Add and inspect confidence intervals and chance baselines.
-3. Define and validate more realistic observation models.
-4. Conduct a consented human-participant study using synthetic PINs only.
-5. Report limitations and negative results alongside positive results.
+1. Run parameter sensitivity experiments and inspect whether rankings change.
+2. Validate model assumptions against a consented synthetic-input study.
+3. Add realistic usability and input-error models separately from observer inference.
+4. Report negative results and model limitations alongside positive findings.
