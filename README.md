@@ -18,6 +18,12 @@ DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-
 
 > **Safety notice:** This is a research prototype, not production authentication software. Never enter a real PIN. The keypad callback does not authenticate users. Do not use this project to protect accounts, payments, devices, or sensitive information.
 
+## Keypad demonstration
+
+The animation below illustrates how the keypad digits can be rearranged between layouts. It is an illustrative visual, not a recording of a real authentication event or evidence of security effectiveness.
+
+![DynaPIN keypad layout demonstration](docs/assets/dynapin-keypad-demo.gif)
+
 ## Application
 
 - **Overview:** research question and experimental design.
@@ -130,10 +136,22 @@ docs/                Architecture, security, threat model, methodology
 - [ ] Independent security review
 - [ ] Human-subject usability and observer study
 
+## Author and credits
+
+**Creator and primary author:** Rohit Manikrao Patil
+
+DynaPIN is an independent research prototype developed and maintained in the [Litap-AI GitHub organization](https://github.com/Litap-AI). No additional contributors or institutional affiliations are claimed in this release.
+
+## How to cite
+
+If you use or discuss the software, please cite the version you used:
+
+> Patil, R. M. (2026). *DynaPIN: Dynamic Positional Authentication System* (Version 0.4.0) [Computer software]. https://github.com/Litap-AI/dynapin
+
+A machine-readable citation is provided in [CITATION.cff](CITATION.cff). No DOI has been assigned yet. A DOI can be added after archiving a tagged release.
+
+For the experiment results, cite the dataset separately: [DynaPIN Synthetic Observer Research Baseline](https://huggingface.co/datasets/Litap007/dynapin-research-data).
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
-
-## Creator
-
-Rohit Manikrao Patil
