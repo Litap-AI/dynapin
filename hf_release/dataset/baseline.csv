@@ -1,4 +1,4 @@
-condition,observer,trials,exact_recovery_rate,exact_recovery_ci95_lower,exact_recovery_ci95_upper,chance_exact_recovery_rate,per_digit_accuracy,per_digit_accuracy_ci95_lower,per_digit_accuracy_ci95_upper,chance_per_digit_accuracy,mean_entry_duration_ms
+Keypad Layout,Observer Model,Number of Trials,Full PIN Recovery Rate,Full PIN Recovery 95% CI Lower,Full PIN Recovery 95% CI Upper,Random-Guess Full PIN Rate,Per-Digit Accuracy,Per-Digit Accuracy 95% CI Lower,Per-Digit Accuracy 95% CI Upper,Random-Guess Digit Accuracy,Average Entry Time (ms)
 A_fixed,mapping_aware,10000,1,0.9996160016293234,1,0.0001,1,0.9999039727516006,1,0.1,5008.5585
 A_fixed,mapping_blind,10000,1,0.9996160016293234,1,0.0001,1,0.9999039727516006,1,0.1,5007.9936
 A_fixed,partial_knowledge,10000,0.1265,0.1201279398151777,0.1331589069677177,0.0001,0.598575,0.5937620143639201,0.603369053864058,0.1,5000.2744
