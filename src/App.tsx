@@ -5,7 +5,7 @@ type ExperimentCell = {
   condition: string; observer: string; trials: number;
   exact_recovery_rate: number; exact_recovery_ci95_lower: number; exact_recovery_ci95_upper: number;
   per_digit_accuracy: number; per_digit_accuracy_ci95_lower: number; per_digit_accuracy_ci95_upper: number;
-  chance_exact_recovery_rate: number; chance_per_digit_accuracy: number; mean_duration_ms: number;
+  chance_exact_recovery_rate: number; chance_per_digit_accuracy: number; mean_entry_duration_ms: number;
 };
 type ExperimentResponse = { trials_per_cell: number; pin_length: number; observer_parameters: Record<string, number>; results: ExperimentCell[] };
 const conditions = [["fixed","A · Fixed"],["session_randomized","B · Session shuffle"],["interval_randomized","C · Interval shuffle"],["per_digit_randomized","D · Per-digit shuffle"]] as const;
@@ -57,7 +57,7 @@ export default function App() {
       <div className="lab-layout">
         <form className="controls" onSubmit={event=>{event.preventDefault();void runExperiment();}}>
           <div className="control-title"><span>EXPERIMENT CONFIGURATION</span><span>01 / SETUP</span></div>
-          <label>Trials per cell <strong>{trials.toLocaleString()}</strong><input type="range" min="100" max="100000" step="100" value={trials} onChange={event=>setTrials(Number(event.target.value))}/></label>
+          <label>Trials per cell <strong>{trials.toLocaleString()}</strong><input type="range" min="100" max="25000" step="100" value={trials} onChange={event=>setTrials(Number(event.target.value))}/></label>
           <label>Random seed<input type="number" min="0" max="2147483647" value={seed} onChange={event=>setSeed(Number(event.target.value))}/></label>
           <div className="control-divider"/><p className="control-subtitle">OBSERVER ASSUMPTIONS</p>
           <label>Partial mapping knowledge <strong>{Math.round(partial*100)}%</strong><input type="range" min="0" max="1" step="0.05" value={partial} onChange={event=>setPartial(Number(event.target.value))}/></label>
@@ -69,7 +69,7 @@ export default function App() {
         <div className="results"><div className="results-title"><span>02 / RESULTS</span><span>{result?`${result.trials_per_cell.toLocaleString()} TRIALS / CELL`:"AWAITING RUN"}</span></div>
           {!result&&<div className="empty-state"><div className="empty-icon">∑</div><h3>Experiment output will appear here</h3><p>Configure the assumptions and run the synthetic observer grid. The same seed and parameters reproduce the same result.</p></div>}
           {result&&<><div className="result-summary"><div><strong>20</strong><span>EXPERIMENT CELLS</span></div><div><strong>{(result.trials_per_cell*20).toLocaleString()}</strong><span>SYNTHETIC SESSIONS</span></div><div><strong>{result.pin_length}</strong><span>DIGITS / PIN</span></div></div>
-            <div className="table-wrap"><table><thead><tr><th>Condition</th><th>Observer</th><th>Exact recovery</th><th>95% Wilson CI</th><th>Digit accuracy</th></tr></thead><tbody>{conditions.flatMap(([condition,title])=>result.results.filter(row=>row.condition===condition).map(row=><tr key={row.condition+row.observer}><td>{title}</td><td>{observers.find(([key])=>key===row.observer)?.[1]??row.observer}</td><td className="metric">{percent(row.exact_recovery_rate)}</td><td>{percent(row.exact_recovery_ci95_lower)}–{percent(row.exact_recovery_ci95_upper)}</td><td>{percent(row.per_digit_accuracy)}</td></tr>))}</tbody></table></div>
+            <div className="table-wrap"><table><thead><tr><th>Condition</th><th>Observer</th><th>Exact recovery</th><th>Exact 95% CI</th><th>Digit accuracy</th><th>Digit 95% CI</th></tr></thead><tbody>{conditions.flatMap(([condition,title])=>result.results.filter(row=>row.condition===condition).map(row=><tr key={row.condition+row.observer}><td>{title}</td><td>{observers.find(([key])=>key===row.observer)?.[1]??row.observer}</td><td className="metric">{percent(row.exact_recovery_rate)}</td><td>{percent(row.exact_recovery_ci95_lower)}–{percent(row.exact_recovery_ci95_upper)}</td><td>{percent(row.per_digit_accuracy)}</td><td>{percent(row.per_digit_accuracy_ci95_lower)}–{percent(row.per_digit_accuracy_ci95_upper)}</td></tr>))}</tbody></table></div>
             <div className="insight-grid">{adaptiveSummary.map(item=><article key={item.title}><span>{item.title}</span><p>Mapping-blind <b>{item.blind?percent(item.blind.exact_recovery_rate):"n/a"}</b></p><p>Adaptive <b>{item.adaptive?percent(item.adaptive.exact_recovery_rate):"n/a"}</b></p></article>)}</div>
             <button className="quiet export" onClick={()=>{const blob=new Blob([JSON.stringify(result,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const anchor=document.createElement("a");anchor.href=url;anchor.download="dynapin-experiment-results.json";anchor.click();URL.revokeObjectURL(url);}}>Export results as JSON ↓</button>
           </>}
