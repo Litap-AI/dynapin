@@ -1,5 +1,6 @@
 ---
 license: apache-2.0
+author: Rohit Manikrao Patil
 task_categories:
   - tabular-regression
   - tabular-classification
@@ -90,8 +91,6 @@ The CSV uses reader-friendly column titles. Rates and accuracy values are propor
 
 The confidence intervals quantify Monte Carlo sampling uncertainty under the simulator. They do not account for model misspecification or establish external validity. Digit-level observations may be dependent.
 
-The confidence intervals quantify Monte Carlo sampling uncertainty under the simulator. They do not account for model misspecification or establish external validity. Digit-level observations may be dependent.
-
 ## Reproducibility
 
 Source code: [Litap-AI/dynapin](https://github.com/Litap-AI/dynapin)
@@ -115,3 +114,13 @@ Use this release to inspect and reproduce the simulator's outputs, test analysis
 ## License
 
 Apache License 2.0. See the source repository's [LICENSE](https://github.com/Litap-AI/dynapin/blob/main/LICENSE).
+
+## Author and citation
+
+**Creator and dataset author:** Rohit Manikrao Patil
+
+Suggested dataset citation:
+
+> Patil, R. M. (2026). *DynaPIN Synthetic Observer Research Baseline* (Version 0.4.0) [Data set]. Hugging Face. https://huggingface.co/datasets/Litap007/dynapin-research-data
+
+Please cite the software source separately when using or extending the experiment engine: https://github.com/Litap-AI/dynapin. No DOI has been assigned to this dataset release yet.
