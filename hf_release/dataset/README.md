@@ -73,12 +73,22 @@ These are deliberately simplified, parameterized observer abstractions. They are
 
 ## Metrics
 
-- `exact_recovery_rate`: fraction of trials in which the complete PIN was recovered exactly.
-- `per_digit_accuracy`: fraction of individual PIN digits inferred correctly.
-- `chance_exact_recovery_rate`: nominal random-guess baseline for a uniformly sampled 4-digit PIN.
-- `chance_per_digit_accuracy`: nominal random-guess baseline for one decimal digit.
-- `*_ci95_lower` and `*_ci95_upper`: Wilson 95% confidence bounds for the corresponding simulated proportions.
-- `mean_entry_duration_ms`: simulated mean entry duration in milliseconds.
+The CSV uses reader-friendly column titles. Rates and accuracy values are proportions from 0 to 1 (for example, 0.25 means 25%).
+
+| CSV column | Meaning |
+|---|---|
+| Keypad Layout | Which keypad layout policy was tested. |
+| Observer Model | The simulated observer assumption used in the trial. |
+| Number of Trials | Number of simulated PIN entries in this result cell. |
+| Full PIN Recovery Rate | Fraction of trials where all four digits were inferred correctly. |
+| Full PIN Recovery 95% CI Lower / Upper | Lower and upper Wilson 95% confidence bounds for the full-PIN recovery rate. |
+| Random-Guess Full PIN Rate | Baseline probability of guessing a uniformly random four-digit PIN. |
+| Per-Digit Accuracy | Fraction of individual digits inferred correctly. |
+| Per-Digit Accuracy 95% CI Lower / Upper | Lower and upper Wilson 95% confidence bounds for per-digit accuracy. |
+| Random-Guess Digit Accuracy | Baseline probability of guessing one uniformly random decimal digit. |
+| Average Entry Time (ms) | Simulated average time to enter a PIN, in milliseconds.
+
+The confidence intervals quantify Monte Carlo sampling uncertainty under the simulator. They do not account for model misspecification or establish external validity. Digit-level observations may be dependent.
 
 The confidence intervals quantify Monte Carlo sampling uncertainty under the simulator. They do not account for model misspecification or establish external validity. Digit-level observations may be dependent.
 
