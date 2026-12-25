@@ -31,5 +31,19 @@
     "Confidence intervals represent Monte Carlo sampling uncertainty under the simulator, not uncertainty about real-world attack performance.",
     "Digit-level observations may be dependent within a trial/session; interpret per-digit intervals cautiously.",
     "Observer assumptions are parameterized abstractions, not empirically validated human or camera capabilities."
-  ]
+  ],
+  "csv_display_headers": {
+    "condition": "Keypad Layout",
+    "observer": "Observer Model",
+    "trials": "Number of Trials",
+    "exact_recovery_rate": "Full PIN Recovery Rate",
+    "exact_recovery_ci95_lower": "Full PIN Recovery 95% CI Lower",
+    "exact_recovery_ci95_upper": "Full PIN Recovery 95% CI Upper",
+    "chance_exact_recovery_rate": "Random-Guess Full PIN Rate",
+    "per_digit_accuracy": "Per-Digit Accuracy",
+    "per_digit_accuracy_ci95_lower": "Per-Digit Accuracy 95% CI Lower",
+    "per_digit_accuracy_ci95_upper": "Per-Digit Accuracy 95% CI Upper",
+    "chance_per_digit_accuracy": "Random-Guess Digit Accuracy",
+    "mean_entry_duration_ms": "Average Entry Time (ms)"
+  }
 }
