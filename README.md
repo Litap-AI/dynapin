@@ -1,13 +1,3 @@
----
-title: DynaPIN Research Lab
-emoji: 🔐
-colorFrom: blue
-colorTo: indigo
-sdk: static
-app_build_command: npm ci && npm run build
-app_file: dist/index.html
-pinned: false
----
 
 # DynaPIN
 
@@ -84,19 +74,6 @@ To publish a refreshed dataset, copy the generated JSON to `public/data/baseline
 2. Select **Static** as the SDK and choose the desired visibility.
 3. Add the Hugging Face Space as a Git remote in your local clone:
 
-```bash
-hf auth login
-git remote add space https://huggingface.co/spaces/Litap007/DynaPIN
-git push space main
-```
-
-If the remote already exists:
-
-```bash
-git remote set-url space https://huggingface.co/spaces/Litap007/DynaPIN
-git push space main
-```
-
 The Space builds the frontend using the repository's `app_build_command` metadata. It needs no secrets, runtime variables, external API, or backend service. Never paste an access token into chat, source code, GitHub, or the repository.
 
 ## Scientific limitations
@@ -133,8 +110,6 @@ docs/                Architecture, security, threat model, methodology
 - [x] Static React research dashboard with committed baseline data
 - [x] Hugging Face Static Space configuration
 - [x] Automated frontend and research CI
-- [ ] Independent security review
-- [ ] Human-subject usability and observer study
 
 ## Author and credits
 
@@ -148,7 +123,7 @@ If you use or discuss the software, please cite the version you used:
 
 > Patil, R. M. (2026). *DynaPIN: Dynamic Positional Authentication System* (Version 0.4.0) [Computer software]. https://github.com/Litap-AI/dynapin
 
-A machine-readable citation is provided in [CITATION.cff](CITATION.cff). No DOI has been assigned yet. A DOI can be added after archiving a tagged release.
+> A DOI 10.57967/hf/12799.
 
 For the experiment results, cite the dataset separately: [DynaPIN Synthetic Observer Research Baseline](https://huggingface.co/datasets/Litap007/dynapin-research-data).
 
