@@ -115,12 +115,32 @@ Use this release to inspect and reproduce the simulator's outputs, test analysis
 
 Apache License 2.0. See the source repository's [LICENSE](https://github.com/Litap-AI/dynapin/blob/main/LICENSE).
 
-## Author and citation
+## Author, credit, and citation
 
 **Creator and dataset author:** Rohit Manikrao Patil
 
-Suggested dataset citation:
+If you use this dataset, please credit the creator and cite the dataset repository. After a Hugging Face DOI has been registered, use the DOI displayed in the dataset page header for formal academic citations. The DOI identifies a specific dataset revision; cite the version you actually used.
 
-> Patil, R. M. (2026). *DynaPIN Synthetic Observer Research Baseline* (Version 0.4.0) [Data set]. Hugging Face. https://huggingface.co/datasets/Litap007/dynapin-research-data
+Suggested citation format:
 
-Please cite the software source separately when using or extending the experiment engine: https://github.com/Litap-AI/dynapin. No DOI has been assigned to this dataset release yet.
+> Patil, R. M. (2026). *DynaPIN Synthetic Observer Research Baseline* (Version 0.4.0) [Data set]. Hugging Face. [Use the version-specific DOI displayed on this dataset page.]
+
+BibTeX template (replace the DOI placeholder with the DOI shown by Hugging Face after registration):
+
+```bibtex
+@dataset{patil_dynapin_synthetic_observer_2026,
+  author    = {Patil, Rohit Manikrao},
+  title     = {DynaPIN Synthetic Observer Research Baseline},
+  year      = {2026},
+  version   = {0.4.0},
+  publisher = {Hugging Face},
+  url       = {https://huggingface.co/datasets/Litap007/dynapin-research-data},
+  doi       = {ADD_VERSION_SPECIFIC_HUGGING_FACE_DOI}
+}
+```
+
+Please also credit and cite the software source when using or extending the experiment engine:
+
+> Patil, R. M. (2026). *DynaPIN: Dynamic Positional Authentication System* (Version 0.4.0) [Computer software]. https://github.com/Litap-AI/dynapin
+
+The dataset and software are related but distinct research outputs. Cite both when your work uses both the published data and the simulator implementation.
