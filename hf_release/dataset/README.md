@@ -15,6 +15,11 @@ tags:
 pretty_name: DynaPIN Synthetic Observer Research Baseline
 size_categories:
   - n<1K
+configs:
+  - config_name: default
+    data_files:
+      - split: train
+        path: baseline.csv
 ---
 
 # DynaPIN Synthetic Observer Research Baseline
