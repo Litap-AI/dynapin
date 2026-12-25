@@ -1,124 +1,138 @@
+---
+title: DynaPIN Research Lab
+emoji: 🔐
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # DynaPIN
 
 **Dynamic Positional Authentication System**  
-Version `0.2.0` · Security-first research prototype · Public research project
+Version `0.3.2` · Research application · Apache-2.0
 
-DynaPIN explores whether randomized numeric keypad layouts can reduce PIN inference from observed finger trajectories while maintaining usable input.
+DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-inference outcomes under different observer assumptions. It combines an interactive React keypad with a Python experiment engine and browser-based research dashboard.
 
-## Safety notice
+> **Safety notice:** This is a research prototype, not production authentication software. Never enter a real PIN. The keypad callback does not authenticate users. Do not use this project to protect accounts, payments, devices, or sensitive information.
 
-**This is not production authentication software. Do not enter a real PIN.**
+## Application
 
-The demo callback does not authenticate a user. This prototype has not been independently audited and must not protect accounts, payments, devices, or sensitive information. A camera that sees both the display and the hand may still map touches to digits. Randomization is a research hypothesis, not a security guarantee.
+- **Overview:** research question and experimental design.
+- **Keypad:** interactive randomized keypad reference implementation.
+- **Experiments:** run the 4-condition × 5-observer grid, inspect exact recovery and per-digit accuracy with Wilson 95% intervals, and export results as JSON.
 
-## v0.2 changes
+## Research design
 
-- Secure random interval generation using Web Crypto.
-- Rejection-sampled bounded integers.
-- Pointer-aware reshuffle scheduling.
-- Session interruption handling on window blur and page visibility loss.
-- PIN clearing after callback completion/failure and on teardown.
-- No browser storage or PIN logging.
-- Unit and component tests with Vitest and Testing Library.
-- Threat model, security notes, and research experiment plan.
+### Keypad conditions
 
-## Requirements
+| ID | Condition | Layout policy |
+|---|---|---|
+| A | Fixed | Conventional fixed layout |
+| B | Session randomized | One shuffled layout per session |
+| C | Interval randomized | Reshuffle after a simulated elapsed-time threshold |
+| D | Per-digit randomized | Reshuffle after each accepted digit |
 
-- Node.js 20.19+ or 22.12+
-- npm
-- Modern browser with Web Crypto support
+### Observer models
+
+| Observer | Model assumption |
+|---|---|
+| Mapping aware | Knows the current mapping and touched position |
+| Mapping blind | Observes position but assumes conventional layout |
+| Partial knowledge | Knows a configurable fraction of the current mapping |
+| Noisy touch | Knows mapping but has imperfect touch-position observation |
+| Adaptive | Reads touched key labels probabilistically and caches successful reads until reshuffle |
+
+Observer parameters are explicit assumptions, not measured human or camera capabilities. Confidence intervals quantify Monte Carlo sampling uncertainty only.
 
 ## Run locally
 
+Requirements: Node.js 22, npm, Python 3.11 or newer.
+
+Frontend:
+
 ```bash
-npm install
+npm ci
+npm test
+npm run build
 npm run dev
 ```
 
-Open the local URL printed by Vite. Web Crypto is available on localhost in supported browsers.
-
-## Run tests and build
+Research engine:
 
 ```bash
-npm test
-npm run build
+cd research
+python3.15 -m dynapin_research.cli --trials 10000 --seed 42 --output results/observer_v032.json
+python3.15 -m unittest discover -s tests -v
 ```
+
+Optional sensitivity run:
+
+```bash
+python3.15 -m dynapin_research.cli \
+  --trials 10000 --seed 42 \
+  --partial-knowledge-fraction 0.7 \
+  --touch-accuracy 0.85 \
+  --label-read-accuracy 0.6 \
+  --output results/observer_sensitivity.json
+```
+
+## Run with Docker
+
+```bash
+docker build -t dynapin .
+docker run --rm -p 7860:7860 dynapin
+```
+
+Open http://localhost:7860. The API is available at `/api/health` and `/api/experiment`. The experiment endpoint accepts synthetic experiment parameters only and does not accept PIN values.
+
+## Deployment
+
+This repository includes a Dockerfile and Hugging Face Spaces metadata. Create a Docker Space and push this repository to it. The application listens on port 7860.
+
+## Scientific limitations
+
+- PINs are uniformly sampled synthetic strings, not human-selected PIN distributions.
+- Observer models are abstractions, not computer-vision or human-subject models.
+- No empirical recordings, participant study, camera geometry, occlusion, glare, or measured behavioural data are included.
+- Screen-and-hand observation can reveal the live mapping and may eliminate the proposed benefit.
+- A simulated reduction in inference under an observer assumption is not evidence of real-world security.
+- Usability, accessibility, and input-error trade-offs require separate empirical evaluation.
+
+## Security and privacy
+
+The application does not persist experiment inputs or results on the server. JSON export is generated in the browser. Do not enter real credentials or upload recordings. See [Security](docs/SECURITY.md) and [Threat Model](docs/THREAT_MODEL.md).
 
 ## Project structure
 
 ```text
-dynapin-v0.2.0/
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── EXPERIMENT_PLAN.md
-│   ├── SECURITY.md
-│   └── THREAT_MODEL.md
-├── src/
-│   ├── components/
-│   │   ├── DynaPIN.tsx
-│   │   └── DynaPIN.test.tsx
-│   ├── core/
-│   │   ├── random.ts
-│   │   ├── random.test.ts
-│   │   ├── scheduler.ts
-│   │   └── scheduler.test.ts
-│   ├── test/setup.ts
-│   ├── App.tsx
-│   ├── App.css
-│   └── main.tsx
-├── package.json
-├── vite.config.ts
-└── tsconfig*.json
+src/                 React + TypeScript application and keypad
+research/            Python synthetic experiment engine
+server/              FastAPI research API and static frontend server
+docs/                Architecture, security, threat model, methodology
+Dockerfile           Hugging Face Spaces / container deployment
+.github/workflows/   Continuous integration
 ```
-
-## Component API
-
-```tsx
-<DynaPIN
-  pinLength={4}
-  minIntervalMs={1500}
-  maxIntervalMs={3500}
-  onSubmit={async (pin) => {
-    // Connect only to a properly designed authentication service.
-  }}
-/>
-```
-
-The `onSubmit` callback receives the PIN. The consumer is responsible for handling it securely. Never log it, persist it in plaintext, or expose it through telemetry.
-
-## Research conditions
-
-- A: Fixed keypad
-- B: Randomized per session
-- C: Randomized at random intervals
-- D: Randomized after each accepted digit
-
-Evaluate movement-only, screen-only, and screen-and-hand observation separately. Use synthetic PINs and consented recordings.
 
 ## Development status
 
-- [x] v0.1 web demonstration
-- [x] v0.2 security-first refactor foundation
-- [x] Randomness and scheduler tests
-- [x] Component interaction tests
-- [x] Initial threat model and experiment plan
-- [ ] Run and verify test suite in target environment
+- [x] Randomized keypad component and secure browser randomness
+- [x] Session lifecycle and in-memory PIN clearing
+- [x] Four experimental conditions
+- [x] Five parameterized synthetic observer models
+- [x] Reproducible CLI and confidence intervals
+- [x] Integrated React research dashboard and Python API
+- [x] Docker deployment configuration
+- [x] Automated CI workflow
+- [ ] Final clean-environment CI verification
 - [ ] Independent security review
-- [ ] Android SDK
-- [ ] iOS SDK
-- [ ] Computer-vision benchmark
-
-## Public repository setup
-
-Suggested repository: `Litap-AI/dynapin`
-
-Before publishing, review the README and license, run `npm install`, `npm test`, and `npm run build`, then push the source repository. Do not commit `node_modules`, build output, real PINs, recordings, or secrets.
+- [ ] Human-subject usability and observer study
 
 ## License
 
-Apache-2.0. See `LICENSE`.
+Apache License 2.0. See [LICENSE](LICENSE).
 
 ## Creator
 
 Rohit Manikrao Patil
-
