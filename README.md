@@ -4,7 +4,11 @@
 **Dynamic Positional Authentication System**  
 Version `0.4.0` · Research application · Apache-2.0
 
-DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-inference outcomes under different observer assumptions. The project contains a React/Vite interactive demonstration and a Python synthetic experiment engine. The Hugging Face Space is a fully static, read-only presentation of a versioned experiment dataset. No hosted API or paid backend is required.
+DynaPIN investigates a potential defence against **PIN inference from observed hand and finger movements**, including video-based observation and AI-assisted analysis. When someone enters a PIN on a keypad, an observer may try to infer the digits from finger trajectories and the locations being touched. DynaPIN explores whether dynamically rearranging the numeric keypad can make that position-to-digit mapping harder to infer across repeated observations.
+
+The central idea is to change the keypad layout between sessions, at intervals, or after individual digits, so that a finger position does not always correspond to the same number. **DynaPIN is a research approach, not a proven solution that stops AI or video-based PIN guessing.** The current release evaluates simplified synthetic observer models only; it has not been validated against real video, computer-vision systems, or human observers.
+
+The project contains a React/Vite interactive demonstration and a Python synthetic experiment engine. The Hugging Face Space is a fully static, read-only presentation of a versioned experiment dataset. No hosted API or paid backend is required.
 
 > **Safety notice:** This is a research prototype, not production authentication software. Never enter a real PIN. The keypad callback does not authenticate users. Do not use this project to protect accounts, payments, devices, or sensitive information.
 
@@ -74,7 +78,7 @@ To publish a refreshed dataset, copy the generated JSON to `public/data/baseline
 2. Select **Static** as the SDK and choose the desired visibility.
 3. Add the Hugging Face Space as a Git remote in your local clone:
 
-The Space builds the frontend using the repository's `app_build_command` metadata. It needs no secrets, runtime variables, external API, or backend service. Never paste an access token into chat, source code, GitHub, or the repository.
+The frontend is built locally and the prebuilt `dist/` directory is uploaded to the Static Space. It needs no secrets, runtime variables, external API, or backend service. Never paste an access token into chat, source code, GitHub, or the repository.
 
 ## Scientific limitations
 
