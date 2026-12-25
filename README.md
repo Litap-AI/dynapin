@@ -3,8 +3,9 @@ title: DynaPIN Research Lab
 emoji: 🔐
 colorFrom: blue
 colorTo: indigo
-sdk: docker
-app_port: 7860
+sdk: static
+app_build_command: npm ci && npm run build
+app_file: dist/index.html
 pinned: false
 ---
 
@@ -13,7 +14,7 @@ pinned: false
 **Dynamic Positional Authentication System**  
 Version `0.3.2` · Research application · Apache-2.0
 
-DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-inference outcomes under different observer assumptions. It combines a static React frontend on Hugging Face Spaces with a separately hosted Python experiment API.
+DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-inference outcomes under different observer assumptions. It combines a React/Vite frontend hosted as a Hugging Face Static Space with a separately hosted Python experiment API.
 
 > **Safety notice:** This is a research prototype, not production authentication software. Never enter a real PIN. The keypad callback does not authenticate users. Do not use this project to protect accounts, payments, devices, or sensitive information.
 
@@ -67,33 +68,21 @@ python3.15 -m dynapin_research.cli --trials 10000 --seed 42 --output results/obs
 python3.15 -m unittest discover -s tests -v
 ```
 
-Optional sensitivity run:
+Run the API locally:
 
 ```bash
-python3.15 -m dynapin_research.cli \
-  --trials 10000 --seed 42 \
-  --partial-knowledge-fraction 0.7 \
-  --touch-accuracy 0.85 \
-  --label-read-accuracy 0.6 \
-  --output results/observer_sensitivity.json
+pip install -r server/requirements.txt
+uvicorn server.main:app --reload --port 8000
 ```
 
-## Run with Docker
+For local frontend development, set `VITE_API_BASE_URL=http://localhost:8000`. The API endpoints are `/api/health` and `/api/experiment`. The experiment endpoint accepts synthetic parameters only and does not accept PIN values.
 
-```bash
-docker build -t dynapin .
-docker run --rm -p 7860:7860 dynapin
-```
+## Deployment architecture
 
-Open http://localhost:7860. The API is available at `/api/health` and `/api/experiment`. The experiment endpoint accepts synthetic experiment parameters only and does not accept PIN values.
+- **Hugging Face Static Space:** builds and serves the React frontend. Configure the public Space variable `DYNAPIN_API_BASE_URL` with the Render service URL.
+- **Render Web Service:** runs the Python FastAPI experiment API using the root `render.yaml` blueprint.
 
-## Deployment
-
-This repository includes a Dockerfile and Hugging Face Spaces metadata. Create a Docker Space and push this repository to it. The application listens on port 7860.
-
-## Hugging Face deployment
-
-See [Hugging Face Spaces deployment](docs/HUGGINGFACE_DEPLOYMENT.md) for the Docker Space setup and push commands.
+See [deployment instructions](docs/HUGGINGFACE_DEPLOYMENT.md) for setup and verification.
 
 ## Scientific limitations
 
@@ -106,16 +95,17 @@ See [Hugging Face Spaces deployment](docs/HUGGINGFACE_DEPLOYMENT.md) for the Doc
 
 ## Security and privacy
 
-The application does not persist experiment inputs or results on the server. JSON export is generated in the browser. Do not enter real credentials or upload recordings. See [Security](docs/SECURITY.md) and [Threat Model](docs/THREAT_MODEL.md).
+The application does not persist experiment inputs or results on the API server. JSON export is generated in the browser. Do not enter real credentials or upload recordings. See [Security](docs/SECURITY.md) and [Threat Model](docs/THREAT_MODEL.md).
 
 ## Project structure
 
 ```text
 src/                 React + TypeScript application and keypad
 research/            Python synthetic experiment engine
-server/              FastAPI research API and static frontend server
+server/              FastAPI research API
 docs/                Architecture, security, threat model, methodology
-Dockerfile           Optional single-container deployment\nrender.yaml          Render API service blueprint
+render.yaml          Render API service blueprint
+Dockerfile           Optional single-container deployment
 .github/workflows/   Continuous integration
 ```
 
@@ -127,9 +117,8 @@ Dockerfile           Optional single-container deployment\nrender.yaml          
 - [x] Five parameterized synthetic observer models
 - [x] Reproducible CLI and confidence intervals
 - [x] Integrated React research dashboard and Python API
-- [x] Render API deployment configuration
+- [x] Static Space + Render deployment configuration
 - [x] Automated CI workflow
-- [ ] Final clean-environment CI verification
 - [ ] Independent security review
 - [ ] Human-subject usability and observer study
 
