@@ -13,7 +13,7 @@ pinned: false
 **Dynamic Positional Authentication System**  
 Version `0.3.2` · Research application · Apache-2.0
 
-DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-inference outcomes under different observer assumptions. It combines an interactive React keypad with a Python experiment engine and browser-based research dashboard.
+DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-inference outcomes under different observer assumptions. It combines a static React frontend on Hugging Face Spaces with a separately hosted Python experiment API.
 
 > **Safety notice:** This is a research prototype, not production authentication software. Never enter a real PIN. The keypad callback does not authenticate users. Do not use this project to protect accounts, payments, devices, or sensitive information.
 
@@ -115,7 +115,7 @@ src/                 React + TypeScript application and keypad
 research/            Python synthetic experiment engine
 server/              FastAPI research API and static frontend server
 docs/                Architecture, security, threat model, methodology
-Dockerfile           Hugging Face Spaces / container deployment
+Dockerfile           Optional single-container deployment\nrender.yaml          Render API service blueprint
 .github/workflows/   Continuous integration
 ```
 
@@ -127,7 +127,7 @@ Dockerfile           Hugging Face Spaces / container deployment
 - [x] Five parameterized synthetic observer models
 - [x] Reproducible CLI and confidence intervals
 - [x] Integrated React research dashboard and Python API
-- [x] Docker deployment configuration
+- [x] Render API deployment configuration
 - [x] Automated CI workflow
 - [ ] Final clean-environment CI verification
 - [ ] Independent security review
