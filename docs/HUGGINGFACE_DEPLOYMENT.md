@@ -5,7 +5,7 @@ The application is split into two services:
 - **Hugging Face Static Space:** serves the built React/Vite frontend.
 - **Render Web Service:** runs the Python FastAPI experiment API.
 
-The Static Space cannot execute the Python simulator. The frontend therefore calls the Render API using the build-time variable `VITE_API_BASE_URL`.
+The Static Space cannot execute the Python simulator. The frontend therefore calls the Render API using the build-time variable `DYNAPIN_API_BASE_URL`.
 
 ## 1. Deploy the API on Render
 
@@ -30,10 +30,10 @@ The blueprint uses the repository's `server/requirements.txt` and starts Uvicorn
 
 In the Space's **Settings → Variables and secrets**, add a Space variable (not a secret):
 
-- Name: `VITE_API_BASE_URL`
+- Name: `DYNAPIN_API_BASE_URL`
 - Value: the Render service URL, without a trailing slash, for example `https://dynapin-api.onrender.com`
 
-Because Vite embeds variables at build time, trigger a new Space build after adding or changing this variable.
+Static Spaces expose configured variables to browser JavaScript through `window.huggingface.variables`, so the app reads this value at runtime. Reload the Space after changing it.
 
 ## 4. Push the frontend to the Space
 
