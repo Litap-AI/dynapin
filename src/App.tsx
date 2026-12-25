@@ -10,7 +10,8 @@ type ExperimentCell = {
 type ExperimentResponse = { trials_per_cell: number; pin_length: number; observer_parameters: Record<string, number>; results: ExperimentCell[] };
 const conditions = [["fixed","A · Fixed"],["session_randomized","B · Session shuffle"],["interval_randomized","C · Interval shuffle"],["per_digit_randomized","D · Per-digit shuffle"]] as const;
 const observers = [["mapping_aware","Mapping aware"],["mapping_blind","Mapping blind"],["partial_knowledge","Partial knowledge"],["noisy_touch","Noisy touch"],["adaptive","Adaptive label reader"]] as const;
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\\/$/, "");
+const hfVariables = (window as Window & { huggingface?: { variables?: Record<string, string> } }).huggingface?.variables;
+const API_BASE = (hfVariables?.DYNAPIN_API_BASE_URL ?? import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 const percent = (value: number) => (value * 100).toFixed(2) + "%";
 
 export default function App() {
