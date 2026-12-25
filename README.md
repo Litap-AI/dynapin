@@ -12,9 +12,9 @@ pinned: false
 # DynaPIN
 
 **Dynamic Positional Authentication System**  
-Version `0.3.2` · Research application · Apache-2.0
+Version `0.4.0` · Research application · Apache-2.0
 
-DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-inference outcomes under different observer assumptions. It combines a React/Vite frontend hosted as a Hugging Face Static Space with a separately hosted Python experiment API.
+DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-inference outcomes under different observer assumptions. The project contains a React/Vite interactive demonstration and a Python synthetic experiment engine. The Hugging Face Space is a fully static, read-only presentation of a versioned experiment dataset. No hosted API or paid backend is required.
 
 > **Safety notice:** This is a research prototype, not production authentication software. Never enter a real PIN. The keypad callback does not authenticate users. Do not use this project to protect accounts, payments, devices, or sensitive information.
 
@@ -22,7 +22,9 @@ DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-
 
 - **Overview:** research question and experimental design.
 - **Keypad:** interactive randomized keypad reference implementation.
-- **Experiments:** run the 4-condition × 5-observer grid, inspect exact recovery and per-digit accuracy with Wilson 95% intervals, and export results as JSON.
+- **Experiments:** inspect the published 4-condition × 5-observer baseline, exact recovery and per-digit accuracy with Wilson 95% intervals, and export the dataset as JSON.
+
+The static application does not execute the Python simulator in the browser. Results are generated offline by the Python research CLI and committed as a versioned JSON dataset at `public/data/baseline.json`.
 
 ## Research design
 
@@ -40,14 +42,14 @@ DynaPIN explores whether randomized numeric keypad layouts change synthetic PIN-
 | Observer | Model assumption |
 |---|---|
 | Mapping aware | Knows the current mapping and touched position |
-| Mapping blind | Observes position but assumes conventional layout |
+| Mapping blind | Observes position but assumes conventional keypad mapping |
 | Partial knowledge | Knows a configurable fraction of the current mapping |
 | Noisy touch | Knows mapping but has imperfect touch-position observation |
 | Adaptive | Reads touched key labels probabilistically and caches successful reads until reshuffle |
 
 Observer parameters are explicit assumptions, not measured human or camera capabilities. Confidence intervals quantify Monte Carlo sampling uncertainty only.
 
-## Run locally
+## Reproduce the baseline locally
 
 Requirements: Node.js 22, npm, Python 3.11 or newer.
 
@@ -64,25 +66,32 @@ Research engine:
 
 ```bash
 cd research
-python3.15 -m dynapin_research.cli --trials 10000 --seed 42 --output results/observer_v032.json
-python3.15 -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
+python -m dynapin_research.cli --trials 10000 --seed 42 --output results/baseline.json
 ```
 
-Run the API locally:
+To publish a refreshed dataset, copy the generated JSON to `public/data/baseline.json`, review the configuration and provenance, then commit the updated file. The dashboard reads this committed dataset; it does not claim to run a live experiment.
+
+## Deploy to Hugging Face Spaces
+
+1. Create a new Space named `DynaPIN` under the `Litap007` account.
+2. Select **Static** as the SDK and choose the desired visibility.
+3. Add the Hugging Face Space as a Git remote in your local clone:
 
 ```bash
-pip install -r server/requirements.txt
-uvicorn server.main:app --reload --port 8000
+hf auth login
+git remote add space https://huggingface.co/spaces/Litap007/DynaPIN
+git push space main
 ```
 
-For local frontend development, set `VITE_API_BASE_URL=http://localhost:8000`. The API endpoints are `/api/health` and `/api/experiment`. The experiment endpoint accepts synthetic parameters only and does not accept PIN values.
+If the remote already exists:
 
-## Deployment architecture
+```bash
+git remote set-url space https://huggingface.co/spaces/Litap007/DynaPIN
+git push space main
+```
 
-- **Hugging Face Static Space:** builds and serves the React frontend. Configure the public Space variable `DYNAPIN_API_BASE_URL` with the Render service URL.
-- **Render Web Service:** runs the Python FastAPI experiment API using the root `render.yaml` blueprint.
-
-See [deployment instructions](docs/HUGGINGFACE_DEPLOYMENT.md) for setup and verification.
+The Space builds the frontend using the repository's `app_build_command` metadata. It needs no secrets, runtime variables, external API, or backend service. Never paste an access token into chat, source code, GitHub, or the repository.
 
 ## Scientific limitations
 
@@ -91,21 +100,20 @@ See [deployment instructions](docs/HUGGINGFACE_DEPLOYMENT.md) for setup and veri
 - No empirical recordings, participant study, camera geometry, occlusion, glare, or measured behavioural data are included.
 - Screen-and-hand observation can reveal the live mapping and may eliminate the proposed benefit.
 - A simulated reduction in inference under an observer assumption is not evidence of real-world security.
+- Digit-level Wilson intervals treat digit observations as binomial; observations within a session may be dependent.
 - Usability, accessibility, and input-error trade-offs require separate empirical evaluation.
 
 ## Security and privacy
 
-The application does not persist experiment inputs or results on the API server. JSON export is generated in the browser. Do not enter real credentials or upload recordings. See [Security](docs/SECURITY.md) and [Threat Model](docs/THREAT_MODEL.md).
+The application does not transmit or persist entered keypad values. The keypad is a local demonstration with a no-op callback. Do not enter real credentials or upload recordings. See [Security](docs/SECURITY.md) and [Threat Model](docs/THREAT_MODEL.md).
 
 ## Project structure
 
 ```text
 src/                 React + TypeScript application and keypad
-research/            Python synthetic experiment engine
-server/              FastAPI research API
+public/data/         Versioned, precomputed synthetic experiment results
+research/            Python synthetic experiment engine and tests
 docs/                Architecture, security, threat model, methodology
-render.yaml          Render API service blueprint
-Dockerfile           Optional single-container deployment
 .github/workflows/   Continuous integration
 ```
 
@@ -116,9 +124,9 @@ Dockerfile           Optional single-container deployment
 - [x] Four experimental conditions
 - [x] Five parameterized synthetic observer models
 - [x] Reproducible CLI and confidence intervals
-- [x] Integrated React research dashboard and Python API
-- [x] Static Space + Render deployment configuration
-- [x] Automated CI workflow
+- [x] Static React research dashboard with committed baseline data
+- [x] Hugging Face Static Space configuration
+- [x] Automated frontend and research CI
 - [ ] Independent security review
 - [ ] Human-subject usability and observer study
 
