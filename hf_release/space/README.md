@@ -1,8 +1,8 @@
 ---
 title: DynaPIN Research Lab
 emoji: 🔐
-colorFrom: blue
-colorTo: indigo
+colorFrom: purple
+colorTo: pink
 sdk: static
 app_file: dist/index.html
 pinned: false
@@ -10,7 +10,7 @@ pinned: false
 
 # DynaPIN
 
-**DynaPIN = Dynamic Positional Authentication System**  
+**DynaPIN** stands for **Dynamic Positional Authentication System**.  
 Version `0.4.0` · Research application · Apache-2.0
 
 ## What is DynaPIN?
@@ -21,7 +21,7 @@ The proposed idea is to dynamically rearrange the numeric keypad so that a finge
 
 **DynaPIN is a research approach, not a proven solution that stops AI or video-based PIN guessing.** Version 0.4.0 evaluates simplified synthetic observer models only. It has not been validated against real video recordings, computer-vision systems, or human observers.
 
-This Space presents the interactive React/Vite keypad demonstration and a read-only dashboard of the versioned Python experiment baseline. The simulator runs offline; the Space does not run a server-side experiment. No hosted API or GPU is required.
+This Space presents the interactive React/Vite keypad demonstration and a read-only dashboard of the versioned Python experiment baseline. The published data is available in the [DynaPIN Hugging Face dataset](https://huggingface.co/datasets/Litap007/dynapin-research-data), and the complete source code is available on [GitHub](https://github.com/Litap-AI/dynapin). The simulator runs offline; the Space does not run a server-side experiment. No hosted API or GPU is required.
 
 > **Safety notice:** This is a research prototype, not production authentication software. Never enter a real PIN. The keypad callback does not authenticate users. Do not use this project to protect accounts, payments, devices, or sensitive information.
 
