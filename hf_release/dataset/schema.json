@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.1",
+  "description": "Schema for the DynaPIN synthetic observer experiment baseline.",
+  "top_level_fields": {
+    "schema_version": "string; dataset schema version",
+    "experiment": "string; experiment identifier",
+    "generated_at_utc": "string; ISO-8601 UTC generation timestamp",
+    "seed": "integer; pseudorandom seed",
+    "trials_per_cell": "integer; Monte Carlo trials per condition-observer cell",
+    "pin_length": "integer; number of digits in each synthetic PIN",
+    "observer_parameters": "object; parameters used by applicable observer models",
+    "synthetic_data_only": "boolean; true for this release",
+    "interpretation_warning": "string; scientific-use limitation",
+    "results": "array; one record for each condition-observer pair"
+  },
+  "result_record_fields": {
+    "condition": "string; A_fixed, B_session_randomized, C_interval_randomized, or D_per_digit_randomized",
+    "observer": "string; mapping_aware, mapping_blind, partial_knowledge, noisy_touch, or adaptive",
+    "trials": "integer; number of trials in this cell",
+    "exact_recovery_rate": "number; fraction of trials where all PIN digits were recovered exactly",
+    "exact_recovery_ci95_lower": "number; lower Wilson 95% confidence bound for exact recovery rate",
+    "exact_recovery_ci95_upper": "number; upper Wilson 95% confidence bound for exact recovery rate",
+    "chance_exact_recovery_rate": "number; nominal random-guess baseline for a 4-digit PIN",
+    "per_digit_accuracy": "number; fraction of individual digits correctly inferred",
+    "per_digit_accuracy_ci95_lower": "number; lower Wilson 95% confidence bound for per-digit accuracy",
+    "per_digit_accuracy_ci95_upper": "number; upper Wilson 95% confidence bound for per-digit accuracy",
+    "chance_per_digit_accuracy": "number; nominal random-guess baseline for a decimal digit",
+    "mean_entry_duration_ms": "number; simulated mean entry duration in milliseconds"
+  },
+  "notes": [
+    "Confidence intervals represent Monte Carlo sampling uncertainty under the simulator, not uncertainty about real-world attack performance.",
+    "Digit-level observations may be dependent within a trial/session; interpret per-digit intervals cautiously.",
+    "Observer assumptions are parameterized abstractions, not empirically validated human or camera capabilities."
+  ]
+}
