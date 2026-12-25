@@ -91,6 +91,10 @@ Open http://localhost:7860. The API is available at `/api/health` and `/api/expe
 
 This repository includes a Dockerfile and Hugging Face Spaces metadata. Create a Docker Space and push this repository to it. The application listens on port 7860.
 
+## Hugging Face deployment
+
+See [Hugging Face Spaces deployment](docs/HUGGINGFACE_DEPLOYMENT.md) for the Docker Space setup and push commands.
+
 ## Scientific limitations
 
 - PINs are uniformly sampled synthetic strings, not human-selected PIN distributions.
