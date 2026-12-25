@@ -10,6 +10,7 @@ type ExperimentCell = {
 type ExperimentResponse = { trials_per_cell: number; pin_length: number; observer_parameters: Record<string, number>; results: ExperimentCell[] };
 const conditions = [["fixed","A · Fixed"],["session_randomized","B · Session shuffle"],["interval_randomized","C · Interval shuffle"],["per_digit_randomized","D · Per-digit shuffle"]] as const;
 const observers = [["mapping_aware","Mapping aware"],["mapping_blind","Mapping blind"],["partial_knowledge","Partial knowledge"],["noisy_touch","Noisy touch"],["adaptive","Adaptive label reader"]] as const;
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\\/$/, "");
 const percent = (value: number) => (value * 100).toFixed(2) + "%";
 
 export default function App() {
@@ -27,7 +28,7 @@ export default function App() {
   async function runExperiment() {
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/experiment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({trials,seed,pin_length:4,partial_knowledge_fraction:partial,touch_accuracy:touch,label_read_accuracy:label})});
+      const response = await fetch(`${API_BASE}/api/experiment`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({trials,seed,pin_length:4,partial_knowledge_fraction:partial,touch_accuracy:touch,label_read_accuracy:label})});
       if(!response.ok){const payload=await response.json().catch(()=>({}));throw new Error(payload.detail??`Experiment request failed (${response.status})`);}
       setResult(await response.json());
     } catch(reason) { setError(reason instanceof Error?reason.message:"Unable to run experiment."); }
