@@ -1,8 +1,8 @@
-# DynaPIN v0.2 Threat Model
+# DynaPIN v0.4 Threat Model
 
 ## Scope
 
-This document describes the threat assumptions for the browser prototype. It is not a security certification.
+This document describes the threat assumptions for the static browser prototype and its demonstration keypad. It is not a security certification.
 
 ## Assets
 
