@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "DynaPIN: Dynamic Positional Authentication System"
+type: software
+authors:
+  - family-names: "Patil"
+    given-names: "Rohit Manikrao"
+version: "0.4.0"
+date-released: "2026-12-25"
+abstract: "DynaPIN is a research prototype exploring randomized numeric keypad layouts and synthetic observer-model outcomes. Its simulation results are not empirical security evidence."
+license: "Apache-2.0"
+repository-code: "https://github.com/Litap-AI/dynapin"
+url: "https://github.com/Litap-AI/dynapin"
