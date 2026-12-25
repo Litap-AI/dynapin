@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Literal
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -29,7 +27,7 @@ app.add_middleware(
 )
 
 class ExperimentRequest(BaseModel):
-    trials: int = Field(default=10000, ge=100, le=100000)
+    trials: int = Field(default=10000, ge=100, le=25000)
     seed: int = Field(default=42, ge=0, le=2147483647)
     pin_length: int = Field(default=4, ge=1, le=12)
     partial_knowledge_fraction: float = Field(default=0.5, ge=0, le=1)
